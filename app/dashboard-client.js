@@ -165,15 +165,18 @@ export default function Dashboard({ initialMonth }) {
       if (status.configured && finance.source === 'pluggy') {
         setData(finance);
         setSource('pluggy');
-        if (!manual) setNotice('');
+        const transactionWarning = finance.transactionsUnavailable > 0
+          ? `Não foi possível carregar transações de ${finance.transactionsUnavailable} conta${finance.transactionsUnavailable === 1 ? '' : 's'}; os saldos continuam disponíveis.`
+          : '';
+        if (!manual) setNotice(transactionWarning);
         else if (!finance.accounts?.length) setNotice('Pluggy não retornou contas para esses IDs de conexão.');
         else if (finance.balanceRefresh?.updated > 0) {
           const preserved = finance.balanceRefresh.failed + finance.balanceRefresh.skipped;
-          setNotice(`Saldo consultado em tempo real para ${finance.balanceRefresh.updated} conta${finance.balanceRefresh.updated === 1 ? '' : 's'}.${preserved ? ` ${preserved} mantiveram o último saldo sincronizado.` : ''}`);
+          setNotice([`Saldo consultado em tempo real para ${finance.balanceRefresh.updated} conta${finance.balanceRefresh.updated === 1 ? '' : 's'}.${preserved ? ` ${preserved} mantiveram o último saldo sincronizado.` : ''}`, transactionWarning].filter(Boolean).join(' '));
         } else if (finance.balanceRefresh?.attempted > 0) {
-          setNotice('Pluggy não retornou um novo saldo ao vivo; mantive o último valor sincronizado.');
+          setNotice(['Pluggy não retornou um novo saldo ao vivo; mantive o último valor sincronizado.', transactionWarning].filter(Boolean).join(' '));
         } else {
-          setNotice('Essas conexões não oferecem consulta de saldo em tempo real; mantive o último valor sincronizado pela Pluggy.');
+          setNotice(['Essas conexões não oferecem consulta de saldo em tempo real; mantive o último valor sincronizado pela Pluggy.', transactionWarning].filter(Boolean).join(' '));
         }
       } else {
         setData(makeDemoData(initialMonth));

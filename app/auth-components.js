@@ -268,8 +268,11 @@ export function SettingsClient() {
               {item.connector && <span> Instituição: {item.connector}.</span>}
               {item.connectionStatus && <span> Status: {item.connectionStatus}.</span>}
               {item.consentExpiresAt && !item.consentExpired && <span> Autorização válida até {new Date(item.consentExpiresAt).toLocaleDateString('pt-BR')}.</span>}
+              {typeof item.transactionsCount === 'number' && <span> {item.transactionsFailed > 0
+                ? `Falha ao buscar transações em ${item.transactionsFailed} conta${item.transactionsFailed === 1 ? '' : 's'}${Object.keys(item.transactionFailureStatuses || {}).length ? ` (HTTP ${Object.keys(item.transactionFailureStatuses).join(', ')}).` : '.'}`
+                : `${item.transactionsCount} transações consultadas.`}</span>}
             </li>)}</ol>}
-            <p className="settings-help">O teste mostra somente estado da conexão e quantidade de contas; não exibe saldos nem credenciais.</p>
+            <p className="settings-help">O teste mostra estados e quantidades de contas e transações; não exibe saldos, descrições nem credenciais.</p>
           </section>}
           <button className="auth-submit settings-submit" type="submit" disabled={busy || !itemIds.trim() || (!configured && (!clientId.trim() || !clientSecret))}>{busy ? 'Salvando…' : 'Salvar credenciais'}<span aria-hidden="true">↗</span></button>
         </form>}

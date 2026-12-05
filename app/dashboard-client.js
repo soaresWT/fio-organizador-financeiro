@@ -87,6 +87,25 @@ function bankLogo(name = '') {
   return null;
 }
 
+function isCreditAccount(account) {
+  return String(account?.type || '').toUpperCase() === 'CREDIT'
+    || String(account?.subtype || '').toUpperCase() === 'CREDIT_CARD';
+}
+
+function accountDescription(account) {
+  if (isCreditAccount(account)) {
+    const balance = Number(account.balance ?? 0);
+    const dueDate = account.creditData?.balanceDueDate;
+    const status = balance > 0 ? 'Fatura em aberto' : balance < 0 ? 'Crédito a favor' : 'Fatura paga';
+    return dueDate && balance > 0 ? `${status} · vence ${formatDate(dueDate)}` : status;
+  }
+  const subtype = String(account?.subtype || '').toUpperCase();
+  if (subtype === 'CHECKING_ACCOUNT') return 'Conta corrente';
+  if (subtype === 'SAVINGS_ACCOUNT') return 'Poupança';
+  if (String(account?.type || '').toUpperCase() === 'BANK') return 'Conta bancária';
+  return account?.type || 'Conta bancária';
+}
+
 function formatPeriod(date) {
   const full = monthFormatter.format(date).replace(/^\p{L}/u, (letter) => letter.toLocaleUpperCase('pt-BR'));
   return full;
@@ -204,7 +223,7 @@ export default function Dashboard({ initialMonth }) {
       `${descriptionOf(transaction)} ${categoryFor(transaction)} ${accountOf(transaction)}`.toLocaleLowerCase('pt-BR').includes(normalizedQuery));
   }, [monthlyTransactions, query]);
   const accounts = data.accounts || [];
-  const balance = accounts.reduce((sum, account) => sum + Number(account.balance ?? account.availableBalance ?? 0), 0);
+  const balance = accounts.reduce((sum, account) => sum + (isCreditAccount(account) ? 0 : Number(account.balance ?? account.availableBalance ?? 0)), 0);
   const income = monthlyTransactions.reduce((sum, transaction) => sum + Math.max(amountOf(transaction), 0), 0);
   const expenses = monthlyTransactions.reduce((sum, transaction) => sum + Math.max(-amountOf(transaction), 0), 0);
   const biggestFlow = Math.max(income, expenses);
@@ -266,7 +285,7 @@ export default function Dashboard({ initialMonth }) {
         {source === 'demo' && <div className="demo-strip"><span className="demo-mark">D</span><span><strong>Demonstração</strong><span>Valores fictícios para explorar o Fio.</span></span><button onClick={showConnectionHelp}>Como conectar <Icon name="external" size={14} /></button></div>}
 
         <SpotlightCard className="overview" role="region" aria-label="Resumo financeiro do mês" spotlightColor="#D9FF72" intensity={0.12} borderGlow={0.16} proximity={32} flare={false} style={{ '--spotlight-card-surface': '#131A23', '--spotlight-card-border': '#D9FF7218', '--spotlight-card-shadow': 'none' }}>
-          <div className="balance-block"><span className="section-label">SALDO TOTAL</span><strong className="balance-amount">{money.format(balance)}</strong><span className="balance-caption">soma dos saldos das contas conectadas</span></div>
+          <div className="balance-block"><span className="section-label">SALDO EM CONTAS</span><strong className="balance-amount">{money.format(balance)}</strong><span className="balance-caption">saldo disponível; faturas de cartão ficam separadas</span></div>
           <div className="flow-summary">
             <div className="flow-metric"><span className="metric-label"><i className="metric-dot income-dot" />Entradas</span><strong className="income-text">{money.format(income)}</strong><small>neste mês</small></div>
             <div className="flow-metric"><span className="metric-label"><i className="metric-dot expense-dot" />Saídas</span><strong className="expense-text">{money.format(expenses)}</strong><small>neste mês</small></div>
@@ -294,14 +313,16 @@ export default function Dashboard({ initialMonth }) {
           </SpotlightCard>
 
           <SpotlightCard className="context-column" role="complementary" aria-label="Contas e categorias" spotlightColor="#D9FF72" intensity={0.08} borderGlow={0.1} proximity={28} flare={false} style={{ '--spotlight-card-surface': '#111720', '--spotlight-card-border': '#D9FF7212', '--spotlight-card-shadow': 'none' }}>
-            <section className="context-section" id="contas" aria-labelledby="accounts-title"><div className="section-heading"><div><h2 id="accounts-title">Contas</h2><p>Saldo por instituição</p></div><button className="icon-action" onClick={showConnectionHelp} aria-label="Como conectar uma conta"><Icon name="plus" size={17} /></button></div>
+            <section className="context-section" id="contas" aria-labelledby="accounts-title"><div className="section-heading"><div><h2 id="accounts-title">Contas e cartões</h2><p>Saldos disponíveis e faturas abertas</p></div><button className="icon-action" onClick={showConnectionHelp} aria-label="Como conectar uma conta"><Icon name="plus" size={17} /></button></div>
               <div className="accounts-list">{accounts.length ? accounts.slice(0, 5).map((account, index) => {
                 const name = account.name || account.institution?.name || account.institutionName || 'Conta';
                 const logo = bankLogo(name);
+                const credit = isCreditAccount(account);
+                const amount = Number(account.balance ?? account.availableBalance ?? 0);
                 return <div className="account-row" key={`${name}-${index}`}>
                   <span className={`bank-logo ${logo ? '' : 'bank-logo-unknown'}`}>{logo ? <img src={logo.src} alt={logo.label} width="36" height="36" /> : <Icon name="wallet" size={19} />}</span>
-                  <span className="account-meta"><strong>{name}</strong><small>{account.type || account.subtype || 'Conta bancária'}</small></span>
-                  <strong className="account-value">{money.format(Number(account.balance ?? account.availableBalance ?? 0))}</strong>
+                  <span className="account-meta"><strong>{name}</strong><small>{accountDescription(account)}</small></span>
+                  <strong className={`account-value ${credit && amount > 0 ? 'credit-liability' : ''}`}>{credit && amount > 0 ? `− ${money.format(amount)}` : money.format(amount)}</strong>
                 </div>;
               }) : <p className="empty-state">Conecte uma conta para ver os saldos.</p>}</div>
             </section>

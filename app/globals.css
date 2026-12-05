@@ -205,6 +205,7 @@ th.right, td.right { text-align: right; }
 .account-meta strong { color: var(--ink); font-size: 11px; font-weight: 550; }
 .account-meta small { margin-top: 3px; color: var(--muted); font-size: 10px; }
 .account-value { color: var(--ink); font: 10px "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.account-value.credit-liability { color: var(--expense); }
 .category-list { display: grid; gap: 13px; padding-top: 13px; }
 .category-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; }
 .category-row span { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }

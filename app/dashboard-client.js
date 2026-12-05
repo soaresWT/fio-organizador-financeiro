@@ -10,6 +10,7 @@ import {
   ExternalLink,
   LayoutDashboard,
   LogOut,
+  Menu,
   Plus,
   RefreshCw,
   Search,
@@ -160,6 +161,7 @@ function Icon({ name, size = 18 }) {
     close: X,
     settings: Settings,
     logout: LogOut,
+    menu: Menu,
   };
   if (name === 'flow') return <svg className="icon brand-flow-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M4 16.8c2.7-6 4.5-9.2 6.4-9.2 1.8 0 1.8 8.8 3.6 8.8 1.3 0 2.4-2.2 4.9-7.2" /><circle cx="19.1" cy="8.3" r="1" /></svg>;
   const LucideIcon = icons[name] || CircleHelp;
@@ -287,7 +289,7 @@ export default function Dashboard({ initialMonth }) {
         <header className="topbar">
           <a className="mobile-brand" href="#inicio" aria-label="Fio, início"><span className="brand-mark"><Icon name="flow" size={21} /></span><span className="brand-word">fio<span>.</span></span></a>
           <div className="breadcrumb">Meu espaço <span>/</span> <strong>Visão geral</strong></div>
-          <div className="top-actions"><span className={`sync-state ${source === 'pluggy' ? 'is-connected' : ''}`}><i className="status-dot" /><span>{source === 'pluggy' ? 'Conectado ao MeuPluggy' : 'Modo demonstração'}</span></span><a className="top-action-link" href="/settings" aria-label="Configurações"><Icon name="settings" size={16} /></a><button className="top-action-link" type="button" aria-label="Sair" onClick={async () => { await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin' }); window.location.assign('/login'); }}><Icon name="logout" size={16} /></button><span className="avatar avatar-small" aria-hidden="true">F</span></div>
+          <div className="top-actions"><span className={`sync-state ${source === 'pluggy' ? 'is-connected' : ''}`}><i className="status-dot" /><span>{source === 'pluggy' ? 'Conectado ao MeuPluggy' : 'Modo demonstração'}</span></span><details className="account-menu"><summary className="top-action-link account-menu-trigger" aria-label="Abrir menu da conta" title="Menu"><Icon name="menu" size={18} /></summary><div className="account-menu-popover"><a className="account-menu-item" href="/settings"><Icon name="settings" size={16} /><span>Configurações</span></a><button className="account-menu-item" type="button" onClick={async () => { await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin' }); window.location.assign('/login'); }}><Icon name="logout" size={16} /><span>Sair</span></button></div></details><span className="avatar avatar-small" aria-hidden="true">F</span></div>
         </header>
 
         {notice && <div className={`notice ${source === 'pluggy' ? 'notice-error' : ''}`} role="status"><span className="notice-dot" /><p>{notice}</p>{source === 'demo' && <button className="notice-close" onClick={() => setNotice('')} aria-label="Fechar aviso"><Icon name="close" size={16} /></button>}</div>}

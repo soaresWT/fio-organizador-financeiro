@@ -227,12 +227,12 @@ export function SettingsClient() {
         <div className="settings-section-head"><div><h2 id="pluggy-title">Conexão MeuPluggy</h2><p>Use suas credenciais e os IDs de conexão do MeuPluggy para carregar os dados das contas.</p></div><span className={`settings-status ${configured ? 'is-ready' : ''}`}><i />{configured ? 'Configurado' : 'Não configurado'}</span></div>
         {loading ? <p className="settings-message">Carregando conexão…</p> : <form className="settings-form" onSubmit={save}>
           <label className="auth-field"><span>Client ID</span><input name="pluggy-client-id" autoComplete="off" spellCheck="false" required value={clientId} onChange={(event) => setClientId(event.target.value)} /></label>
-          <label className="auth-field"><span>Client Secret</span><input name="pluggy-client-secret" type="password" autoComplete="new-password" required value={clientSecret} onChange={(event) => setClientSecret(event.target.value)} placeholder={configured ? 'Informe para substituir a credencial' : ''} /></label>
+          <label className="auth-field"><span>Client Secret</span><input name="pluggy-client-secret" type="password" autoComplete="new-password" required={!configured} value={clientSecret} onChange={(event) => setClientSecret(event.target.value)} placeholder={configured ? 'Deixe vazio para manter o atual' : ''} /></label>
           <label className="auth-field"><span>IDs de conexão <small>até cinco, separados por vírgula</small></span><input name="pluggy-item-ids" autoComplete="off" spellCheck="false" required value={itemIds} onChange={(event) => setItemIds(event.target.value)} placeholder="Ex.: id-da-conexao" /></label>
-          <p className="settings-help">O segredo só é enviado ao servidor ao salvar e fica criptografado nele. Informe um ou mais IDs de conexão do MeuPluggy. Ao atualizar, preencha novamente os três campos: o servidor não devolve credenciais salvas.</p>
+          <p className="settings-help">O segredo fica criptografado no servidor e nunca é exibido. Para atualizar os IDs de conexão, deixe o Client Secret vazio; ele será mantido. Informe um novo segredo apenas se quiser substituí-lo.</p>
           {error && <p className="auth-error" role="alert">{error}</p>}
           {notice && <p className="settings-success" role="status">{notice}</p>}
-          <button className="auth-submit settings-submit" type="submit" disabled={busy || !clientId.trim() || !clientSecret || !itemIds.trim()}>{busy ? 'Salvando…' : 'Salvar credenciais'}<span aria-hidden="true">↗</span></button>
+          <button className="auth-submit settings-submit" type="submit" disabled={busy || !itemIds.trim() || (!configured && (!clientId.trim() || !clientSecret))}>{busy ? 'Salvando…' : 'Salvar credenciais'}<span aria-hidden="true">↗</span></button>
         </form>}
       </section>
     </div>

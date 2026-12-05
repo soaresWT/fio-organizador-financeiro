@@ -120,6 +120,8 @@ function Icon({ name, size = 18 }) {
     external: <><path d="M14 5h5v5m0-5-9 9" /><path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>,
     flow: <><path d="M4 16.8c2.7-6 4.5-9.2 6.4-9.2 1.8 0 1.8 8.8 3.6 8.8 1.3 0 2.4-2.2 4.9-7.2" /><circle cx="19.1" cy="8.3" r="1" /></>,
     close: <><path d="m6 6 12 12M18 6 6 18" /></>,
+    settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4L17 17.4a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" /></>,
+    logout: <><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></>,
   };
   return <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
@@ -222,6 +224,7 @@ export default function Dashboard({ initialMonth }) {
         <div className="workspace-label">ESPAÇO PESSOAL</div>
         <nav className="primary-nav" aria-label="Navegação principal">
           {navigation.map((item, index) => <a key={item.href} className={`nav-item ${index === 0 ? 'active' : ''}`} href={item.href} aria-current={index === 0 ? 'page' : undefined}><Icon name={item.icon} /><span>{item.label}</span></a>)}
+          <a className="nav-item" href="/settings"><Icon name="settings" /><span>Configurações</span></a>
         </nav>
         <div className="sidebar-bottom">
           <span className="avatar">F</span><div><strong>Meu espaço</strong><small>Finanças pessoais</small></div>
@@ -232,7 +235,7 @@ export default function Dashboard({ initialMonth }) {
         <header className="topbar">
           <a className="mobile-brand" href="#inicio" aria-label="Fio, início"><span className="brand-mark"><Icon name="flow" size={21} /></span><span className="brand-word">fio<span>.</span></span></a>
           <div className="breadcrumb">Meu espaço <span>/</span> <strong>Visão geral</strong></div>
-          <div className="top-actions"><span className={`sync-state ${source === 'pluggy' ? 'is-connected' : ''}`}><i className="status-dot" /><span>{source === 'pluggy' ? 'Conectado ao MeuPluggy' : 'Modo demonstração'}</span></span><span className="avatar avatar-small" aria-hidden="true">F</span></div>
+          <div className="top-actions"><span className={`sync-state ${source === 'pluggy' ? 'is-connected' : ''}`}><i className="status-dot" /><span>{source === 'pluggy' ? 'Conectado ao MeuPluggy' : 'Modo demonstração'}</span></span><a className="top-action-link" href="/settings" aria-label="Configurações"><Icon name="settings" size={16} /></a><button className="top-action-link" type="button" aria-label="Sair" onClick={async () => { await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin' }); window.location.assign('/login'); }}><Icon name="logout" size={16} /></button><span className="avatar avatar-small" aria-hidden="true">F</span></div>
         </header>
 
         {notice && <div className={`notice ${source === 'pluggy' ? 'notice-error' : ''}`} role="status"><span className="notice-dot" /><p>{notice}</p>{source === 'demo' && <button className="notice-close" onClick={() => setNotice('')} aria-label="Fechar aviso"><Icon name="close" size={16} /></button>}</div>}

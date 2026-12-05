@@ -3,13 +3,28 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --hostname 0.0.0.0",
+    "dev": "node scripts/migrate.mjs && next dev --hostname 0.0.0.0",
     "build": "next build",
-    "start": "node scripts/start-standalone.mjs"
+    "start": "node scripts/start-standalone.mjs",
+    "db:generate": "prisma generate",
+    "db:migrate:diff": "prisma migrate diff"
   },
   "dependencies": {
+    "@better-auth/prisma-adapter": "^1.7.29",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "better-auth": "^1.7.29",
     "next": "16.5.0",
+    "pg": "^8.23.1",
     "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "react-dom": "19.2.0",
+    "vgpu": "^0.6.0"
+  },
+  "devDependencies": {
+    "prisma": "^7.10.1"
+  },
+  "overrides": {
+    "effect": "3.22.1",
+    "@modelcontextprotocol/server": "2.3.1"
   }
 }

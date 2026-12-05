@@ -9,3 +9,5 @@ coverage/
 *.sqlite
 *.db
 .DS_Store
+
+/generated/prisma

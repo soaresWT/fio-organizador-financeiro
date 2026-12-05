@@ -155,7 +155,7 @@ export default function Dashboard({ initialMonth }) {
     try {
       const [statusResponse, financeResponse] = await Promise.all([
         fetch('/api/status', { cache: 'no-store' }),
-        fetch('/api/finance', { cache: 'no-store' }),
+        fetch(`/api/finance${manual ? '?refreshBalances=true' : ''}`, { cache: 'no-store' }),
       ]);
       const status = await statusResponse.json();
       const finance = await financeResponse.json();
@@ -164,7 +164,16 @@ export default function Dashboard({ initialMonth }) {
       if (status.configured && finance.source === 'pluggy') {
         setData(finance);
         setSource('pluggy');
-        setNotice('');
+        if (!manual) setNotice('');
+        else if (!finance.accounts?.length) setNotice('Pluggy não retornou contas para esses IDs de conexão.');
+        else if (finance.balanceRefresh?.updated > 0) {
+          const preserved = finance.balanceRefresh.failed + finance.balanceRefresh.skipped;
+          setNotice(`Saldo consultado em tempo real para ${finance.balanceRefresh.updated} conta${finance.balanceRefresh.updated === 1 ? '' : 's'}.${preserved ? ` ${preserved} mantiveram o último saldo sincronizado.` : ''}`);
+        } else if (finance.balanceRefresh?.attempted > 0) {
+          setNotice('Pluggy não retornou um novo saldo ao vivo; mantive o último valor sincronizado.');
+        } else {
+          setNotice('Essas conexões não oferecem consulta de saldo em tempo real; mantive o último valor sincronizado pela Pluggy.');
+        }
       } else {
         setData(makeDemoData(initialMonth));
         setSource('demo');

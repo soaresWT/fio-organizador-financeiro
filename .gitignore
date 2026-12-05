@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.impeccable/
+node_modules/
+.next/
+out/
+coverage/
+*.sqlite
+*.db
+.DS_Store

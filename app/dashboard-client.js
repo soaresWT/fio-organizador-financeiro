@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import SpotlightCard from './SpotlightCard';
 
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const monthFormatter = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -261,24 +262,24 @@ export default function Dashboard({ initialMonth }) {
 
         {source === 'demo' && <div className="demo-strip"><span className="demo-mark">D</span><span><strong>Demonstração</strong><span>Valores fictícios para explorar o Fio.</span></span><button onClick={showConnectionHelp}>Como conectar <Icon name="external" size={14} /></button></div>}
 
-        <section className="overview" aria-label="Resumo financeiro do mês">
+        <SpotlightCard className="overview" role="region" aria-label="Resumo financeiro do mês" spotlightColor="#D9FF72" intensity={0.12} borderGlow={0.16} proximity={32} flare={false} style={{ '--spotlight-card-surface': '#131A23', '--spotlight-card-border': '#D9FF7218', '--spotlight-card-shadow': 'none' }}>
           <div className="balance-block"><span className="section-label">SALDO TOTAL</span><strong className="balance-amount">{money.format(balance)}</strong><span className="balance-caption">soma dos saldos das contas conectadas</span></div>
           <div className="flow-summary">
             <div className="flow-metric"><span className="metric-label"><i className="metric-dot income-dot" />Entradas</span><strong className="income-text">{money.format(income)}</strong><small>neste mês</small></div>
             <div className="flow-metric"><span className="metric-label"><i className="metric-dot expense-dot" />Saídas</span><strong className="expense-text">{money.format(expenses)}</strong><small>neste mês</small></div>
           </div>
-        </section>
+        </SpotlightCard>
 
-        <section className="flow-panel" aria-labelledby="flow-title">
+        <SpotlightCard className="flow-panel" role="region" aria-labelledby="flow-title" spotlightColor="#D9FF72" intensity={0.1} borderGlow={0.12} proximity={32} flare={false} style={{ '--spotlight-card-surface': '#111720', '--spotlight-card-border': '#D9FF7214', '--spotlight-card-shadow': 'none' }}>
           <div className="section-heading"><div><h2 id="flow-title">Fluxo do mês</h2><p>Entradas e saídas no período selecionado</p></div><span className="flow-key"><i className="metric-dot income-dot" /> Entradas <i className="metric-dot expense-dot" /> Saídas</span></div>
           {biggestFlow > 0 ? <div className="flow-chart" role="img" aria-label={`Entradas: ${money.format(income)}. Saídas: ${money.format(expenses)}.`}>
             <div className="bar-row"><span>Entradas</span><div className="bar-track"><div className="bar-fill income-fill" style={{ transform: `scaleX(${income ? income / biggestFlow : 0})` }} /></div><strong>{money.format(income)}</strong></div>
             <div className="bar-row"><span>Saídas</span><div className="bar-track"><div className="bar-fill expense-fill" style={{ transform: `scaleX(${expenses ? expenses / biggestFlow : 0})` }} /></div><strong>{money.format(expenses)}</strong></div>
           </div> : <p className="flow-empty">Sem movimentações neste período.</p>}
-        </section>
+        </SpotlightCard>
 
         <section className="work-grid">
-          <article className="ledger-section" id="transacoes" aria-labelledby="transactions-title">
+          <SpotlightCard className="ledger-section" role="article" id="transacoes" aria-labelledby="transactions-title" spotlightColor="#D9FF72" intensity={0.08} borderGlow={0.1} proximity={28} flare={false} style={{ '--spotlight-card-surface': '#111720', '--spotlight-card-border': '#D9FF7212', '--spotlight-card-shadow': 'none' }}>
             <div className="section-heading ledger-heading"><div><h2 id="transactions-title">Transações</h2><p>Movimentações recentes das suas contas</p></div><label className="search-box"><Icon name="search" size={15} /><span className="sr-only">Buscar transação</span><input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Buscar" /></label></div>
             <div className="table-wrap"><table><thead><tr><th scope="col">DESCRIÇÃO</th><th scope="col">CATEGORIA</th><th scope="col">CONTA</th><th scope="col">DATA</th><th scope="col" className="right">VALOR</th></tr></thead><tbody>
               {filteredTransactions.length ? filteredTransactions.map((transaction, index) => {
@@ -287,9 +288,9 @@ export default function Dashboard({ initialMonth }) {
               }) : <tr><td colSpan="5" className="empty-state">{monthlyTransactions.length ? 'Nenhuma transação corresponde à busca.' : 'Nenhuma transação encontrada neste período.'}</td></tr>}
             </tbody></table></div>
             <div className="table-footer"><span>{filteredTransactions.length} {filteredTransactions.length === 1 ? 'transação' : 'transações'}</span>{query && <button className="text-button" onClick={() => setQuery('')}>Limpar busca</button>}</div>
-          </article>
+          </SpotlightCard>
 
-          <aside className="context-column">
+          <SpotlightCard className="context-column" role="complementary" aria-label="Contas e categorias" spotlightColor="#D9FF72" intensity={0.08} borderGlow={0.1} proximity={28} flare={false} style={{ '--spotlight-card-surface': '#111720', '--spotlight-card-border': '#D9FF7212', '--spotlight-card-shadow': 'none' }}>
             <section className="context-section" id="contas" aria-labelledby="accounts-title"><div className="section-heading"><div><h2 id="accounts-title">Contas</h2><p>Saldo por instituição</p></div><button className="icon-action" onClick={showConnectionHelp} aria-label="Como conectar uma conta"><Icon name="plus" size={17} /></button></div>
               <div className="accounts-list">{accounts.length ? accounts.slice(0, 5).map((account, index) => {
                 const name = account.name || account.institution?.name || account.institutionName || 'Conta';
@@ -304,7 +305,7 @@ export default function Dashboard({ initialMonth }) {
             <section className="context-section categories-section" id="planejamento" aria-labelledby="categories-title"><div className="section-heading"><div><h2 id="categories-title">Gastos por categoria</h2><p>Onde você mais gastou</p></div></div>
               <div className="category-list">{categories.length ? categories.map(([name, amount]) => <div className="category-row" key={name}><span>{name}</span><strong>{money.format(amount)}</strong><div className="category-track"><div className="category-fill" style={{ width: `${amount / maxCategory * 100}%` }} /></div></div>) : <p className="empty-state">As categorias aparecem quando houver despesas no período.</p>}</div>
             </section>
-          </aside>
+          </SpotlightCard>
         </section>
 
         <footer className="app-footer"><span>Os dados financeiros não são salvos neste app.</span><button className="footer-link" onClick={showConnectionHelp}>Sobre a conexão MeuPluggy <Icon name="external" size={13} /></button></footer>

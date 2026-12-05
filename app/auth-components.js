@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ShapeWaves from './shape-waves';
+import SpotlightCard from './SpotlightCard';
 
 async function readJson(response) {
   try { return await response.json(); } catch { return {}; }
@@ -41,7 +42,7 @@ export function AuthFrame({ title, description, children, mode = 'login' }) {
         </div>
         <span className="auth-story-foot">LIVRO FINANCEIRO PESSOAL</span>
       </section>
-      <section className="auth-panel" aria-labelledby="auth-title">
+      <SpotlightCard className="auth-panel" role="region" aria-labelledby="auth-title" spotlightColor="#D9FF72" intensity={0.16} borderGlow={0.2} proximity={32} flare={false} style={{ '--spotlight-card-surface': 'transparent', '--spotlight-card-border': '#D9FF7240', '--spotlight-card-shadow': 'none', backdropFilter: 'blur(var(--auth-glass-blur, 22px)) saturate(125%)', WebkitBackdropFilter: 'blur(var(--auth-glass-blur, 22px)) saturate(125%)', background: 'linear-gradient(145deg, #1A222CEB, #10161FE6 72%)' }}>
         <div className="auth-panel-brand"><FioMark compact /></div>
         <div className="auth-panel-heading">
           <h2 id="auth-title">{title}</h2>
@@ -49,7 +50,7 @@ export function AuthFrame({ title, description, children, mode = 'login' }) {
         </div>
         {children}
         <p className="auth-footnote">Suas credenciais protegem o acesso a este espaço pessoal.</p>
-      </section>
+      </SpotlightCard>
     </div>
     <span className="auth-corner-note" aria-hidden="true">FIO / PRIVADO</span>
   </main>;
@@ -186,6 +187,8 @@ export function SettingsClient() {
   const [clientSecret, setClientSecret] = useState('');
   const [itemIds, setItemIds] = useState('');
   const [busy, setBusy] = useState(false);
+  const [testBusy, setTestBusy] = useState(false);
+  const [diagnostic, setDiagnostic] = useState(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
@@ -219,11 +222,35 @@ export function SettingsClient() {
     finally { setBusy(false); }
   }
 
+  async function testConnection() {
+    setTestBusy(true); setError(''); setNotice(''); setDiagnostic(null);
+    try {
+      const response = await fetch('/api/settings/pluggy/test', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      });
+      const data = await readJson(response);
+      if (!response.ok) throw new Error(errorMessage(data, 'Não foi possível testar a conexão.'));
+      setDiagnostic(data);
+    } catch (caught) { setError(caught.message || 'Não foi possível testar a conexão.'); }
+    finally { setTestBusy(false); }
+  }
+
+  function diagnosticMessage(item) {
+    if (item.itemRequestFailed) return 'Falha de rede ao consultar esta conexão.';
+    if (!item.itemFound) return item.itemHttpStatus === 404
+      ? 'ID não encontrado ou não acessível com estas credenciais.'
+      : `Pluggy não confirmou a conexão (HTTP ${item.itemHttpStatus ?? '—'}).`;
+    if (item.accountRequestFailed) return 'Falha de rede ao buscar as contas.';
+    if (item.accountHttpStatus !== 200) return `Não foi possível listar as contas (HTTP ${item.accountHttpStatus ?? '—'}).`;
+    if (item.consentExpired) return `Autorização expirada${item.consentExpiresAt ? ` em ${new Date(item.consentExpiresAt).toLocaleDateString('pt-BR')}` : ''}.`;
+    return item.accountsCount === 0 ? 'Conexão encontrada, mas retornou zero contas.' : `${item.accountsCount} conta${item.accountsCount === 1 ? '' : 's'} encontrada${item.accountsCount === 1 ? '' : 's'}.`;
+  }
+
   return <main className="settings-page">
     <header className="settings-topbar"><FioMark compact /><a href="/">Voltar à visão geral</a></header>
     <div className="settings-content">
       <div className="settings-heading"><span className="section-label">ESPAÇO PESSOAL</span><h1>Configurações</h1><p>Gerencie o acesso e a conexão das suas contas.</p></div>
-      <section className="settings-section" aria-labelledby="pluggy-title">
+      <SpotlightCard className="settings-section" role="region" aria-labelledby="pluggy-title" spotlightColor="#D9FF72" intensity={0.12} borderGlow={0.18} proximity={32} flare={false} style={{ '--spotlight-card-surface': '#111720', '--spotlight-card-border': '#D9FF721A', '--spotlight-card-shadow': 'none' }}>
         <div className="settings-section-head"><div><h2 id="pluggy-title">Conexão MeuPluggy</h2><p>Use suas credenciais e os IDs de conexão do MeuPluggy para carregar os dados das contas.</p></div><span className={`settings-status ${configured ? 'is-ready' : ''}`}><i />{configured ? 'Configurado' : 'Não configurado'}</span></div>
         {loading ? <p className="settings-message">Carregando conexão…</p> : <form className="settings-form" onSubmit={save}>
           <label className="auth-field"><span>Client ID</span><input name="pluggy-client-id" autoComplete="off" spellCheck="false" required value={clientId} onChange={(event) => setClientId(event.target.value)} /></label>
@@ -232,9 +259,21 @@ export function SettingsClient() {
           <p className="settings-help">O segredo fica criptografado no servidor e nunca é exibido. Para atualizar os IDs de conexão, deixe o Client Secret vazio; ele será mantido. Informe um novo segredo apenas se quiser substituí-lo.</p>
           {error && <p className="auth-error" role="alert">{error}</p>}
           {notice && <p className="settings-success" role="status">{notice}</p>}
+          <button className="auth-secondary settings-test" type="button" onClick={testConnection} disabled={testBusy || busy || !configured}>{testBusy ? 'Testando conexão…' : 'Testar conexão Pluggy'}</button>
+          <p className="settings-help">O teste usa as credenciais e IDs já salvos. Salve alterações antes de testar.</p>
+          {diagnostic && <section className="settings-diagnostic" aria-live="polite" aria-label="Resultado do teste Pluggy">
+            <p className="settings-diagnostic-title">{diagnostic.error === 'pluggy_auth_failed' ? 'A Pluggy não autenticou as credenciais ou não respondeu.' : diagnostic.authenticated ? 'Teste concluído' : 'Não há configuração Pluggy salva.'}</p>
+            {diagnostic.items?.length > 0 && <ol>{diagnostic.items.map((item) => <li key={item.number}>
+              <strong>Conexão {item.number}:</strong> {diagnosticMessage(item)}
+              {item.connector && <span> Instituição: {item.connector}.</span>}
+              {item.connectionStatus && <span> Status: {item.connectionStatus}.</span>}
+              {item.consentExpiresAt && !item.consentExpired && <span> Autorização válida até {new Date(item.consentExpiresAt).toLocaleDateString('pt-BR')}.</span>}
+            </li>)}</ol>}
+            <p className="settings-help">O teste mostra somente estado da conexão e quantidade de contas; não exibe saldos nem credenciais.</p>
+          </section>}
           <button className="auth-submit settings-submit" type="submit" disabled={busy || !itemIds.trim() || (!configured && (!clientId.trim() || !clientSecret))}>{busy ? 'Salvando…' : 'Salvar credenciais'}<span aria-hidden="true">↗</span></button>
         </form>}
-      </section>
+      </SpotlightCard>
     </div>
   </main>;
 }

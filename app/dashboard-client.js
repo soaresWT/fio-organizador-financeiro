@@ -1,6 +1,25 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeftRight,
+  ChartNoAxesCombined,
+  ChevronLeft,
+  ChevronRight,
+  CircleHelp,
+  ExternalLink,
+  LayoutDashboard,
+  LogOut,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings,
+  TrendingDown,
+  TrendingUp,
+  Wallet,
+  WalletCards,
+  X,
+} from 'lucide-react';
 import SpotlightCard from './SpotlightCard';
 
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -124,26 +143,27 @@ function formatDate(value) {
 }
 
 function Icon({ name, size = 18 }) {
-  const paths = {
-    grid: <><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="5" rx="1.5" /><rect x="13.5" y="11.5" width="7" height="9" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /></>,
-    arrows: <><path d="M7 7h12m0 0-3-3m3 3-3 3M17 17H5m0 0 3-3m-3 3 3 3" /></>,
-    bank: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3.5 9h17M7 15h4" /></>,
-    chart: <><path d="M4 19.5V5m0 14.5h16M7.5 15l3.2-4.2 3.1 2.3L19 7" /><path d="M16 7h3v3" /></>,
-    search: <><circle cx="10.8" cy="10.8" r="6.2" /><path d="m15.3 15.3 4.2 4.2" /></>,
-    refresh: <><path d="M20 11a8 8 0 0 0-14.6-4L4 9m0-5v5h5M4 13a8 8 0 0 0 14.6 4L20 15m0 5v-5h-5" /></>,
-    chevronLeft: <path d="m14.5 5-7 7 7 7" />,
-    chevronRight: <path d="m9.5 5 7 7-7 7" />,
-    up: <path d="M12 18V6m0 0L7 11m5-5 5 5" />,
-    down: <path d="M12 6v12m0 0 5-5m-5 5-5-5" />,
-    plus: <path d="M12 5v14M5 12h14" />,
-    wallet: <><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M16 12h5m-15-7 1.5-2h11L20 5" /><circle cx="16" cy="12" r=".7" /></>,
-    external: <><path d="M14 5h5v5m0-5-9 9" /><path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>,
-    flow: <><path d="M4 16.8c2.7-6 4.5-9.2 6.4-9.2 1.8 0 1.8 8.8 3.6 8.8 1.3 0 2.4-2.2 4.9-7.2" /><circle cx="19.1" cy="8.3" r="1" /></>,
-    close: <><path d="m6 6 12 12M18 6 6 18" /></>,
-    settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4L17 17.4a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V4a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2.9Z" /></>,
-    logout: <><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></>,
+  const icons = {
+    grid: LayoutDashboard,
+    arrows: ArrowLeftRight,
+    bank: WalletCards,
+    chart: ChartNoAxesCombined,
+    search: Search,
+    refresh: RefreshCw,
+    chevronLeft: ChevronLeft,
+    chevronRight: ChevronRight,
+    up: TrendingUp,
+    down: TrendingDown,
+    plus: Plus,
+    wallet: Wallet,
+    external: ExternalLink,
+    close: X,
+    settings: Settings,
+    logout: LogOut,
   };
-  return <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+  if (name === 'flow') return <svg className="icon brand-flow-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M4 16.8c2.7-6 4.5-9.2 6.4-9.2 1.8 0 1.8 8.8 3.6 8.8 1.3 0 2.4-2.2 4.9-7.2" /><circle cx="19.1" cy="8.3" r="1" /></svg>;
+  const LucideIcon = icons[name] || CircleHelp;
+  return <LucideIcon className="icon" width={size} height={size} strokeWidth={1.75} aria-hidden="true" focusable="false" />;
 }
 
 const navigation = [
